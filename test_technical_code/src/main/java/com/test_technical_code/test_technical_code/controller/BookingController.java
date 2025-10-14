@@ -6,6 +6,7 @@ import com.test_technical_code.test_technical_code.model.Room;
 import com.test_technical_code.test_technical_code.model.dto.BookingRequest;
 import com.test_technical_code.test_technical_code.service.BookingService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,9 +15,13 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
-@RequiredArgsConstructor
 public class BookingController {
     private final BookingService bookingService;
+
+    @Autowired
+    public BookingController(BookingService bookingService) {
+        this.bookingService = bookingService;
+    }
 
     @GetMapping("/rooms")
     public List<Room> rooms() {

@@ -13,6 +13,7 @@ import java.awt.print.Book;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Service
@@ -37,6 +38,9 @@ public class BookingService {
         List<Room> candidateRooms = roomRepository.findAll().stream()
                 .filter(room -> room.getCapacity() >= bookingRequest.getPeople()).sorted(Comparator.comparing(Room::getCapacity))
                 .toList();
+
+        DateTimeFormatter DF = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter TF = DateTimeFormatter.ofPattern("HH:mm");
 
         for (Room room : candidateRooms) {
             if (isFree(room, startTime, endTime)) {

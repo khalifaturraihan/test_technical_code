@@ -6,15 +6,22 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 public class BookingRequest {
 
-    public String name;
-    public LocalDateTime startTime;
-    public Integer durationMinutes;
-    public Integer people;
+    private String name;
+    private LocalDateTime startTime;
+    private Integer durationMinutes;
+    private Integer people;
 
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
+    public LocalDateTime getStartTime() { return startTime; }
+    public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
+
+    public Integer getDurationMinutes() { return durationMinutes; }
+    public void setDurationMinutes(Integer durationMinutes) { this.durationMinutes = durationMinutes; }
+
+    public Integer getPeople() { return people; }
+    public void setPeople(Integer people) { this.people = people; }
 }

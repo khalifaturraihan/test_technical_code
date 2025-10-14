@@ -20,10 +20,6 @@ public class Booking {
     private Long id;
     @Column(nullable = false)
     private String bookedBy;
-    @Column(nullable = false)
-    private String date;
-    @Column(nullable = false)
-    private String time;
     private LocalDateTime startTime;  // local Asia/Jakarta
     private LocalDateTime endTime;
     @Column(nullable = false)
