@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Meeting Room Booking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 20px;
+            padding: 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+        select, input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 6px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+<h2> Book Meeting Room</h2>
+<form id="form">
+    <label>Name <input id="name"/></label>
+    <label>Time <select id="time"></select> </label>
+    <label>Duration <select id="duration"></select> </label>
+    <label>Number of People <select id="people"></select> </label>
+    <button type="submit" class="btn">Submit</button>
+</form>
+
+<div id="msg" style="margin-top:10px;color:green;"></div>
+<table>
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Time</th>
+        <th>Duration</th>
+        <th>Number of People</th>
+    </tr>
+    </thead>
+    <tbody id="tbody">
+    </tbody>
+</table>
+
+</body>
+
+</html>
