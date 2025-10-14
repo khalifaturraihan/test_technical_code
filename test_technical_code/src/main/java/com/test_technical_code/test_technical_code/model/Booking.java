@@ -1,5 +1,6 @@
 package com.test_technical_code.test_technical_code.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -24,8 +25,8 @@ public class Booking {
     private LocalDateTime endTime;
     @Column(nullable = false)
     private Integer people;
-    @Column(nullable = false)
-    private String contactInfo;
+
     @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnoreProperties({"hibernateLazyInitializer","handler"})
     private Room room;
 }

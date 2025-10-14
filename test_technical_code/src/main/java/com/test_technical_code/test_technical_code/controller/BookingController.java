@@ -7,6 +7,7 @@ import com.test_technical_code.test_technical_code.model.dto.BookingRequest;
 import com.test_technical_code.test_technical_code.service.BookingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,11 +37,8 @@ public class BookingController {
 
     @PostMapping("/bookings")
     public ResponseEntity<?> book(@RequestBody BookingRequest bookingRequest) {
-        Map<String, Object> res = bookingService.createBooking(bookingRequest);
-        if (res.get("status").equals("BOOKED")) {
-            return ResponseEntity.ok(res.get("booking"));
-        } else {
-            return ResponseEntity.status(409).body(res.get("suggestions"));
-        }
+        Map<String,Object> res = bookingService.createBooking(bookingRequest);
+        if ("BOOKED".equals(res.get("status"))) return ResponseEntity.ok(res);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(res);
     }
 }

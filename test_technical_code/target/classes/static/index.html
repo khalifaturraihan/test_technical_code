@@ -1,99 +1,216 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
     <title>Meeting Room Booking</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 20px;
-            padding: 0;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-        }
-        select, input[type="text"], input[type="email"], input[type="password"] {
-            width: 100%;
-            padding: 6px;
-            margin-top: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
+        body { font-family: Arial, sans-serif; margin:20px; }
+        label { display:block; margin-top:8px; }
+        input, select { padding:6px; margin-top:4px; max-width:280px; }
+        .btn { margin-top:12px; padding:8px 12px; cursor:pointer; }
+        .msg { margin-top:12px; font-weight:600; }
+        table { margin-top:16px; border-collapse: collapse; width: 100%; }
+        th,td { border:1px solid #ccc; padding:8px; text-align:left; }
+        th { background:#f8f8f8; }
+        .sugg-btn { margin-right:8px; margin-top:6px; }
     </style>
 </head>
 <body>
-<h2> Book Meeting Room</h2>
+<h2>Book Meeting Room</h2>
+
 <form id="form">
-    <label>Name <input id="name"/></label>
-    <label>Time <select id="time"></select> </label>
-    <label>Duration <select id="duration"></select> </label>
-    <label>Number of People <select id="people"></select> </label>
-    <button type="submit" class="btn">Submit</button>
+    <label>Name
+        <input id="name" placeholder="Your name" required />
+    </label>
+    <label>Time
+        <select id="time"></select>
+    </label>
+    <label>Duration
+        <select id="duration"></select> minutes
+    </label>
+    <label>Number of people
+        <select id="people"></select>
+    </label>
+    <button type="submit" class="btn">Book</button>
 </form>
 
-<div id="msg" style="margin-top:10px;color:green;"></div>
+<div id="msg" class="msg"></div>
+
 <table>
     <thead>
-    <tr>
-        <th>Name</th>
-        <th>Time</th>
-        <th>Duration</th>
-        <th>Number of People</th>
-    </tr>
+    <tr><th>Room</th><th>Time</th><th>Booked By</th><th>People</th></tr>
     </thead>
-    <tbody id="tbody">
-    </tbody>
+    <tbody id="tbody"></tbody>
 </table>
+
 <script>
-    const timeSelect = document.getElementById('time');
-    for (let h=7; h<=16; h++) {
-        for (let m of [0,15,30,45]){
-            if (h===16 && m>0) break;
-            let t = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
-            timeSelect.add(new Option(t,t))
-        }
+    const $ = (sel) => document.querySelector(sel);
+    const timeSel = $("#time");
+    const durationSel = $("#duration");
+    const peopleSel = $("#people");
+    const msgEl = $("#msg");
+    const tbody = $("#tbody");
+
+    function pad(n){ return String(n).padStart(2,'0'); }
+
+    function localIsoForToday(hh, mm){
+        const d = new Date();
+        return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(hh)}:${pad(mm)}:00`;
     }
+
+    function fmtTimeRange(startIso, endIso){
+        const s = new Date(startIso).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        const e = new Date(endIso).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        return `${s} - ${e}`;
+    }
+
+    (function fillTime(){
+        for(let h=7; h<=16; h++){
+            for(const m of [0,15,30,45]){
+                if(h===16 && m>30) break;
+                const t = `${pad(h)}:${pad(m)}`;
+                const opt = document.createElement("option");
+                opt.value = t; opt.textContent = t;
+                timeSel.appendChild(opt);
+            }
+        }
+    })();
+
+    (function fillDuration(){
+        const ph = document.createElement("option");
+        ph.value=""; ph.textContent="-- pilih durasi --"; ph.disabled=true; ph.selected=true;
+        durationSel.appendChild(ph);
+        for(let d=15; d<=90; d+=15){
+            const opt=document.createElement("option");
+            opt.value = d; opt.textContent = d;
+            durationSel.appendChild(opt);
+        }
+    })();
+
+    (function fillPeople(){
+        const ph = document.createElement("option");
+        ph.value=""; ph.textContent="-- pilih jumlah --"; ph.disabled=true; ph.selected=true;
+        peopleSel.appendChild(ph);
+        for(let p=1; p<=10; p++){
+            const opt=document.createElement("option");
+            opt.value = p; opt.textContent = p;
+            peopleSel.appendChild(opt);
+        }
+    })();
 
     async function load(){
-        const r = await fetch('/api/bookings/today');
+        msgEl.textContent = "";
+        const r = await fetch("/api/bookings/today");
         const data = await r.json();
-        const tb = document.getElementById('tbody');
-        tb.innerHTML = '';
-        data.forEach(b=>{
-            let s=new Date(b.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            tb.innerHTML += `<tr><td>${b.name}</td><td>${s}</td><td>${b.duration}</td><td>${b.people}</td></tr>`;
-        })
+        tbody.innerHTML = "";
+        data.forEach(b => {
+            const roomName = (typeof b.room === "string") ? b.room : (b.room?.name ?? "");
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+        <td>${roomName}</td>
+        <td>${fmtTimeRange(b.startTime, b.endTime)}</td>
+        <td>${b.bookedBy}</td>
+        <td>${b.people}</td>
+      `;
+            tbody.appendChild(tr);
+        });
     }
 
-    document.getElementById("form").onsubmit=async e=> {
-        e.preventDefault();
-        const d=new Date(); const [h,m]=document.getElementById('time').value.split(':');
-        let payload={
-            name: document.getElementById('name').value,
-            time: new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).toISOString(),
-            duration: document.getElementById('duration').value,
-            people: document.getElementById('people').value
+    function renderSuggestions(suggs){
+        if (!suggs || !suggs.length){
+            msgEl.textContent = "Rejected, no alternative slots today.";
+            return;
         }
-        const r = await fetch('/api/bookings', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+        msgEl.innerHTML = "Rejected, available on ";
+        const parts = suggs.map((x,i) => {
+
+            const t = new Date(x.startTime).toLocaleTimeString([], {hour:'numeric', minute: undefined, hour12: true});
+            return `${t} in Room ${x.room}`;
+        });
+        msgEl.innerHTML += parts.join(" and ");
+
+        const container = document.createElement("div");
+        suggs.forEach(s => {
+            const tbtn = document.createElement("button");
+            const t = new Date(s.startTime).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            tbtn.textContent = `Book ${t} Room ${s.room}`;
+            tbtn.className = "btn sugg-btn";
+            tbtn.onclick = () => bookAtSuggestion(s.room, s.startTime);
+            container.appendChild(tbtn);
+        });
+        msgEl.appendChild(document.createElement("br"));
+        msgEl.appendChild(container);
+    }
+
+    async function bookAtSuggestion(roomName, startIso){
+        const name = $("#name").value.trim();
+        const duration = parseInt(durationSel.value, 10);
+        const people = parseInt(peopleSel.value, 10);
+        if (!name || !duration || !people){
+            msgEl.textContent = "Lengkapi Name, Duration, dan Number of people terlebih dahulu.";
+            return;
+        }
+
+        const s = new Date(startIso);
+        const localISO = localIsoForToday(pad(s.getHours()), pad(s.getMinutes()));
+
+        const payload = { name, startTime: localISO, durationMinutes: duration, people, roomName };
+        const r = await fetch("/api/bookings", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
             body: JSON.stringify(payload)
         });
         const data = await r.json();
-        if (r.ok){
-            document.getElementById('msg').innerText = 'Booking successful';
-            load();
+        const isConflict = !r.ok || (data.status && data.status !== "BOOKED");
+        if (isConflict) {
+            renderSuggestions(data.suggestions || []);
         } else {
-            let s="Rejected available on";
-            if (data.suggestions)
-                s += data.suggestions.map(t=>new Date(t).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})).join(', ');
-            document.getElementById('msg').innerText = 'Booking failed. ' + s;
+            msgEl.textContent = "Booked!";
+            await load();
         }
-        load();
     }
+
+
+    document.getElementById("form").onsubmit = async (e) => {
+        e.preventDefault();
+        const name = $("#name").value.trim();
+        const timeVal = timeSel.value;
+        const duration = parseInt(durationSel.value, 10);
+        const people = parseInt(peopleSel.value, 10);
+
+        if (!name || !timeVal || !duration || !people){
+            msgEl.textContent = "Lengkapi Name, Time, Duration, dan Number of people.";
+            return;
+        }
+
+        const [hh, mm] = timeVal.split(":");
+        const localISO = localIsoForToday(hh, mm);
+
+        const payload = {
+            name,
+            startTime: localISO,
+            durationMinutes: duration,
+            people
+        };
+
+        const r = await fetch("/api/bookings", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify(payload)
+        });
+        const data = await r.json();
+
+        const isConflict = !r.ok || (data.status && data.status !== "BOOKED");
+        if (isConflict) {
+            renderSuggestions(data.suggestions || []);
+        } else {
+            msgEl.textContent = "Booked!";
+            await load();
+        }
+    };
+
+    load();
 </script>
 </body>
-
 </html>

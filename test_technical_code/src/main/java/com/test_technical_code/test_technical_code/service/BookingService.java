@@ -25,7 +25,7 @@ public class BookingService {
 
     public Map<String, Object> createBooking(BookingRequest bookingRequest) {
 
-        LocalDateTime startTime = bookingRequest.getStartTime();
+        LocalDateTime startTime = roundTo15(bookingRequest.getStartTime());
         LocalDateTime endTime = startTime.plusMinutes(bookingRequest.getDurationMinutes());
 
         LocalTime businessStart = LocalTime.of(7, 0);
@@ -67,13 +67,13 @@ public class BookingService {
                 break;
             }
             if (s.toLocalTime().isBefore(businessStart) || e.toLocalTime().isAfter(businessEnd)) {
-                ptr = ptr.plusMinutes(30);
+                ptr = ptr.plusMinutes(15);
                 continue;
             }
             for (Room room : candidateRooms) {
                 if (isFree(room, s, e)) {
                     suggestions.add(Map.of(
-                            "room", room,
+                            "room", room.getName(),
                             "startTime", s,
                             "endTime", e
                     ));
@@ -97,14 +97,8 @@ public class BookingService {
     }
 
     private LocalDateTime roundTo15(LocalDateTime dt) {
-        int minute = dt.getMinute();
-        int mod = minute % 15;
-        if (mod == 0) return dt;
-        if (mod < 8) {
-            return dt.minusMinutes(mod);
-        } else {
-            return dt.plusMinutes(15 - mod);
-        }
+        int minute = (dt.getMinute() / 15) * 15;
+        return LocalDateTime.of(dt.toLocalDate(), LocalTime.of(dt.getHour(), minute));
     }
 
     public List<Booking> allToday() {
