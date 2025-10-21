@@ -20,29 +20,48 @@ public class TestTechnicalCodeApplication {
 	@Bean
 	CommandLineRunner seed(RoomRepository roomRepository, BookingRepository bookingRepository) {
 		return args -> {
-			Room a = roomRepository.save(Room.builder().name("A").capacity(5).build());
-			Room b = roomRepository.save(Room.builder().name("B").capacity(10).build());
+			Room roomA = roomRepository.save(Room.builder()
+					.name("A")
+					.capacity(5)
+					.build());
+
+			Room roomB = roomRepository.save(Room.builder()
+					.name("B")
+					.capacity(10)
+					.build());
 
 			LocalDate today = LocalDate.now();
 
 			bookingRepository.save(Booking.builder()
-					.bookedBy("John Doe").room(a).people(4)
-					.startTime(today.atTime(7,0)).endTime(today.atTime(9,0))
+					.bookedBy("John")
+					.room(roomA)
+					.people(4)
+					.startTime(today.atTime(7, 0))
+					.endTime(today.atTime(9, 0))
 					.build());
 
 			bookingRepository.save(Booking.builder()
-					.bookedBy("Jane Smith").room(a).people(3)
-					.startTime(today.atTime(9,30)).endTime(today.atTime(10,30))
+					.bookedBy("Doe")
+					.room(roomA)
+					.people(3)
+					.startTime(today.atTime(9, 0))
+					.endTime(today.atTime(10, 0))
 					.build());
 
 			bookingRepository.save(Booking.builder()
-					.bookedBy("Alice Johnson").room(b).people(8)
-					.startTime(today.atTime(7,0)).endTime(today.atTime(8,0))
+					.bookedBy("Mike")
+					.room(roomB)
+					.people(8)
+					.startTime(today.atTime(8, 0))
+					.endTime(today.atTime(10, 0))
 					.build());
 
 			bookingRepository.save(Booking.builder()
-					.bookedBy("Bob Brown").room(b).people(6)
-					.startTime(today.atTime(8,30)).endTime(today.atTime(9,30))
+					.bookedBy("Clay")
+					.room(roomB)
+					.people(6)
+					.startTime(today.atTime(10, 0))
+					.endTime(today.atTime(11, 0))
 					.build());
 		};
 	}

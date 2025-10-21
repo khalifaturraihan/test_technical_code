@@ -4,67 +4,169 @@
     <meta charset="UTF-8" />
     <title>Meeting Room Booking</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style>
-        body { font-family: Arial, sans-serif; margin:20px; }
-        label { display:block; margin-top:8px; }
-        input, select { padding:6px; margin-top:4px; max-width:280px; }
-        .btn { margin-top:12px; padding:8px 12px; cursor:pointer; }
-        .msg { margin-top:12px; font-weight:600; }
-        table { margin-top:16px; border-collapse: collapse; width: 100%; }
-        th,td { border:1px solid #ccc; padding:8px; text-align:left; }
-        th { background:#f8f8f8; }
-        .sugg-btn { margin-right:8px; margin-top:6px; }
-    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-<h2>Book Meeting Room</h2>
+<body class="bg-gray-50 text-gray-800">
+<div class="max-w-5xl mx-auto p-4 md:p-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Meeting Room Booking</h1>
+        <span class="text-sm text-gray-500">Today • <span id="todayLabel"></span></span>
+    </div>
 
-<form id="form">
-    <label>Name
-        <input id="name" placeholder="Your name" required />
-    </label>
-    <label>Time
-        <select id="time"></select>
-    </label>
-    <label>Duration
-        <select id="duration"></select> minutes
-    </label>
-    <label>Number of people
-        <select id="people"></select>
-    </label>
-    <button type="submit" class="btn">Book</button>
-</form>
+    <!-- Card: Form -->
+    <div class="bg-white shadow-sm rounded-2xl border border-gray-200">
+        <div class="p-5 md:p-6">
+            <form id="form" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                <!-- Name -->
+                <label class="block">
+                    <span class="block text-sm font-medium text-gray-700">Name</span>
+                    <input id="name" placeholder="Your name" required
+                           class="mt-1 w-full rounded-xl border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2"/>
+                </label>
 
-<div id="msg" class="msg"></div>
+                <!-- Time -->
+                <label class="block">
+                    <span class="block text-sm font-medium text-gray-700">Time</span>
+                    <select id="time"
+                            class="mt-1 w-full rounded-xl border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2"></select>
+                </label>
 
-<table>
-    <thead>
-    <tr><th>Room</th><th>Time</th><th>Booked By</th><th>People</th></tr>
-    </thead>
-    <tbody id="tbody"></tbody>
-</table>
+                <!-- Duration -->
+                <label class="block">
+                    <span class="block text-sm font-medium text-gray-700">Duration</span>
+                    <div class="mt-1 flex gap-2 items-center">
+                        <select id="duration"
+                                class="w-full rounded-xl border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2"></select>
+                        <span class="text-sm text-gray-500">minutes</span>
+                    </div>
+                </label>
+
+                <!-- People -->
+                <label class="block">
+                    <span class="block text-sm font-medium text-gray-700">Number of people</span>
+                    <select id="people"
+                            class="mt-1 w-full rounded-xl border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2"></select>
+                </label>
+
+                <!-- Submit -->
+                <div class="md:col-span-2 mt-2">
+                    <button id="btnBook" type="submit"
+                            class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-2.5 font-medium shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <span class="btn-text">Book</span>
+                        <!-- spinner icon, hidden by default -->
+                        <svg class="btn-icon h-5 w-5 hidden animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Message / Suggestions -->
+            <div id="msg" role="alert"
+                 class="mt-4 hidden rounded-xl border px-4 py-3 font-medium"></div>
+        </div>
+    </div>
+
+    <!-- Card: Schedule Table -->
+    <div class="mt-6 bg-white shadow-sm rounded-2xl border border-gray-200">
+        <div class="p-5 md:p-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg md:text-xl font-semibold">Today’s Schedules</h2>
+                <div class="text-xs text-gray-500">Rooms A (≤5) • B (≤10)</div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead class="bg-gray-100 text-gray-700">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold">Room</th>
+                        <th class="px-4 py-3 text-left font-semibold">Time</th>
+                        <th class="px-4 py-3 text-left font-semibold">Booked By</th>
+                        <th class="px-4 py-3 text-left font-semibold">People</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody" class="divide-y divide-gray-200">
+                    <!-- rows injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer note -->
+    <p class="mt-6 text-center text-xs text-gray-400">
+        Tip: click a suggestion to auto-fill the form.
+    </p>
+</div>
 
 <script>
+    // Header date
+    const d = new Date();
+    document.getElementById('todayLabel').textContent =
+        d.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+
+    // Shortcuts
     const $ = (sel) => document.querySelector(sel);
     const timeSel = $("#time");
     const durationSel = $("#duration");
     const peopleSel = $("#people");
     const msgEl = $("#msg");
     const tbody = $("#tbody");
+    const btnBook = $("#btnBook");
 
     function pad(n){ return String(n).padStart(2,'0'); }
-
     function localIsoForToday(hh, mm){
         const d = new Date();
         return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(hh)}:${pad(mm)}:00`;
     }
-
     function fmtTimeRange(startIso, endIso){
         const s = new Date(startIso).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
         const e = new Date(endIso).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
         return `${s} - ${e}`;
     }
 
+    // Button loader helper (only for main "Book" button)
+    function setButtonLoading(btn, on){
+        if(!btn) return;
+        const text = btn.querySelector(".btn-text");
+        const icon = btn.querySelector(".btn-icon");
+        if(on){
+            btn.disabled = true;
+            btn.classList.add("opacity-80", "cursor-not-allowed");
+            if(icon) icon.classList.remove("hidden");
+            if(text) text.textContent = "Processing…";
+        }else{
+            btn.disabled = false;
+            btn.classList.remove("opacity-80", "cursor-not-allowed");
+            if(icon) icon.classList.add("hidden");
+            if(text) text.textContent = "Book";
+        }
+    }
+
+    // Tailwind-aware message helpers
+    function setMsgStyle(type){
+        msgEl.className = "mt-4 rounded-xl border px-4 py-3 font-medium";
+        if(type === 'success'){
+            msgEl.classList.add("bg-emerald-50","border-emerald-200","text-emerald-800");
+        } else if(type === 'error'){
+            msgEl.classList.add("bg-rose-50","border-rose-200","text-rose-800");
+        } else {
+            msgEl.classList.add("bg-amber-50","border-amber-200","text-amber-800");
+        }
+    }
+    function showMsg(html, type='info'){
+        setMsgStyle(type);
+        msgEl.classList.remove('hidden');
+        msgEl.innerHTML = html;
+    }
+    function hideMsg(){
+        msgEl.classList.add('hidden');
+        msgEl.innerHTML = '';
+    }
+
+    // Fill selects
     (function fillTime(){
         for(let h=7; h<=16; h++){
             for(const m of [0,15,30,45]){
@@ -76,21 +178,19 @@
             }
         }
     })();
-
     (function fillDuration(){
         const ph = document.createElement("option");
-        ph.value=""; ph.textContent="-- pilih durasi --"; ph.disabled=true; ph.selected=true;
+        ph.value=""; ph.textContent="-- choose duration --"; ph.disabled=true; ph.selected=true;
         durationSel.appendChild(ph);
-        for(let d=15; d<=90; d+=15){
+        for(let d=15; d<=120; d+=15){
             const opt=document.createElement("option");
             opt.value = d; opt.textContent = d;
             durationSel.appendChild(opt);
         }
     })();
-
     (function fillPeople(){
         const ph = document.createElement("option");
-        ph.value=""; ph.textContent="-- pilih jumlah --"; ph.disabled=true; ph.selected=true;
+        ph.value=""; ph.textContent="-- choose people --"; ph.disabled=true; ph.selected=true;
         peopleSel.appendChild(ph);
         for(let p=1; p<=10; p++){
             const opt=document.createElement("option");
@@ -100,46 +200,53 @@
     })();
 
     async function load(){
-        msgEl.textContent = "";
-        const r = await fetch("/api/bookings/today");
-        const data = await r.json();
-        tbody.innerHTML = "";
-        data.forEach(b => {
-            const roomName = (typeof b.room === "string") ? b.room : (b.room?.name ?? "");
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-        <td>${roomName}</td>
-        <td>${fmtTimeRange(b.startTime, b.endTime)}</td>
-        <td>${b.bookedBy}</td>
-        <td>${b.people}</td>
-      `;
-            tbody.appendChild(tr);
-        });
+        hideMsg();
+        try{
+            const r = await fetch("/api/bookings/today");
+            const data = await r.json();
+            tbody.innerHTML = "";
+            data.forEach(b => {
+                const roomName = (typeof b.room === "string") ? b.room : (b.room?.name ?? "");
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+          <td class="px-4 py-3">${roomName}</td>
+          <td class="px-4 py-3">${fmtTimeRange(b.startTime, b.endTime)}</td>
+          <td class="px-4 py-3">${b.bookedBy}</td>
+          <td class="px-4 py-3">${b.people}</td>
+        `;
+                tbody.appendChild(tr);
+            });
+        } catch (e){
+            showMsg("Failed to load schedules.", "error");
+        }
     }
 
     function renderSuggestions(suggs){
         if (!suggs || !suggs.length){
-            msgEl.textContent = "Rejected, no alternative slots today.";
+            showMsg("Rejected, no alternative slots today.", 'error');
             return;
         }
-        msgEl.innerHTML = "Rejected, available on ";
-        const parts = suggs.map((x,i) => {
 
+        let html = "Rejected, available on ";
+        const parts = suggs.map(x => {
             const t = new Date(x.startTime).toLocaleTimeString([], {hour:'numeric', minute: undefined, hour12: true});
             return `${t} in Room ${x.room}`;
         });
-        msgEl.innerHTML += parts.join(" and ");
+        html += parts.join(" and ") + "<br/>";
+        showMsg(html, 'info');
 
+        // Note: tombol suggestion TANPA loader, sesuai permintaan
         const container = document.createElement("div");
         suggs.forEach(s => {
             const tbtn = document.createElement("button");
             const t = new Date(s.startTime).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
             tbtn.textContent = `Book ${t} Room ${s.room}`;
-            tbtn.className = "btn sugg-btn";
+            tbtn.className =
+                "mt-2 mr-2 inline-flex items-center rounded-lg bg-indigo-600 text-white px-3 py-1.5 text-sm " +
+                "hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500";
             tbtn.onclick = () => bookAtSuggestion(s.room, s.startTime);
             container.appendChild(tbtn);
         });
-        msgEl.appendChild(document.createElement("br"));
         msgEl.appendChild(container);
     }
 
@@ -148,29 +255,32 @@
         const duration = parseInt(durationSel.value, 10);
         const people = parseInt(peopleSel.value, 10);
         if (!name || !duration || !people){
-            msgEl.textContent = "Lengkapi Name, Duration, dan Number of people terlebih dahulu.";
+            showMsg("Fill Name, Duration, and Number of people first.", 'error');
             return;
         }
 
         const s = new Date(startIso);
         const localISO = localIsoForToday(pad(s.getHours()), pad(s.getMinutes()));
-
         const payload = { name, startTime: localISO, durationMinutes: duration, people, roomName };
-        const r = await fetch("/api/bookings", {
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body: JSON.stringify(payload)
-        });
-        const data = await r.json();
-        const isConflict = !r.ok || (data.status && data.status !== "BOOKED");
-        if (isConflict) {
-            renderSuggestions(data.suggestions || []);
-        } else {
-            msgEl.textContent = "Booked!";
-            await load();
+
+        try{
+            const r = await fetch("/api/bookings", {
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body: JSON.stringify(payload)
+            });
+            const data = await r.json();
+            const isConflict = !r.ok || (data.status && data.status !== "BOOKED");
+            if (isConflict) {
+                renderSuggestions(data.suggestions || []);
+            } else {
+                showMsg("Booked!", 'success');
+                await load();
+            }
+        } catch (e){
+            showMsg("Failed to book. Please try again.", "error");
         }
     }
-
 
     document.getElementById("form").onsubmit = async (e) => {
         e.preventDefault();
@@ -180,36 +290,38 @@
         const people = parseInt(peopleSel.value, 10);
 
         if (!name || !timeVal || !duration || !people){
-            msgEl.textContent = "Lengkapi Name, Time, Duration, dan Number of people.";
+            showMsg("Fill Name, Time, Duration, and Number of people.", 'error');
             return;
         }
 
         const [hh, mm] = timeVal.split(":");
         const localISO = localIsoForToday(hh, mm);
+        const payload = { name, startTime: localISO, durationMinutes: duration, people };
 
-        const payload = {
-            name,
-            startTime: localISO,
-            durationMinutes: duration,
-            people
-        };
+        setButtonLoading(btnBook, true);   // <-- only button loader
+        try{
+            const r = await fetch("/api/bookings", {
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body: JSON.stringify(payload)
+            });
+            const data = await r.json();
 
-        const r = await fetch("/api/bookings", {
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body: JSON.stringify(payload)
-        });
-        const data = await r.json();
-
-        const isConflict = !r.ok || (data.status && data.status !== "BOOKED");
-        if (isConflict) {
-            renderSuggestions(data.suggestions || []);
-        } else {
-            msgEl.textContent = "Booked!";
-            await load();
+            const isConflict = !r.ok || (data.status && data.status !== "BOOKED");
+            if (isConflict) {
+                renderSuggestions(data.suggestions || []);
+            } else {
+                showMsg("Booked!", 'success');
+                await load();
+            }
+        } catch (e){
+            showMsg("Failed to book. Please try again.", "error");
+        } finally{
+            setButtonLoading(btnBook, false); // restore button
         }
     };
 
+    // Initial load
     load();
 </script>
 </body>
